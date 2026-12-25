@@ -50,7 +50,7 @@ function Lab({ onBack }: { onBack: () => void }) {
   </motion.div>
 }
 
-type SearchRecord = { id: string; title: string; type: string; score: number; tags: string[]; description: string; complexity: string }
+type SearchRecord = { id: string; title: string; type: string; score: number; tags: string[]; description: string; complexity: string; url?: string; source?: string }
 const searchRecords: SearchRecord[] = [
   { id: 'DS-204', title: 'Data Structures & Algorithms', type: 'Course', score: 98, tags: ['AVL Tree', 'Graph', 'Hashing'], description: 'Advanced structures, asymptotic analysis and implementation patterns for intelligent systems.', complexity: 'O(log n)' },
   { id: 'LAB-17', title: 'Dijkstra Campus Navigator', type: 'Project', score: 94, tags: ['Dijkstra', 'Priority Queue'], description: 'Weighted graph model of campus buildings with shortest-path route reconstruction.', complexity: 'O((V+E) log V)' },
@@ -88,11 +88,43 @@ function SearchLab({ onBack }: { onBack: () => void }) {
   const [query, setQuery] = useState('graph algorithm')
   const [algorithm, setAlgorithm] = useState('Hybrid AI Ranker')
   const [searched, setSearched] = useState(true)
+  const [webResults, setWebResults] = useState<SearchRecord[]>([])
+  const [liveError, setLiveError] = useState('')
   const filtered = rankedSearch(query)
+  const results = webResults.length ? webResults : filtered
+  const runSearch = async () => {
+    const cleanQuery = query.trim()
+    if (!cleanQuery) return
+    setSearched(true)
+    setLiveError('')
+    try {
+      const response = await fetch(`/api/search?q=${encodeURIComponent(cleanQuery)}`)
+      const payload = await response.json()
+      if (!response.ok || !Array.isArray(payload.items)) {
+        setWebResults([])
+        if (payload.error) setLiveError(payload.error)
+        return
+      }
+      setWebResults(payload.items.map((item: { link: string; title: string; snippet?: string; displayLink?: string }, index: number) => ({
+        id: `web-${index}-${item.link}`,
+        title: item.title,
+        type: 'Web result',
+        score: Math.max(82, 99 - index * 3),
+        tags: ['Live web', item.displayLink ?? 'Source'],
+        description: item.snippet ?? 'Open this result to read the complete source.',
+        complexity: 'Live retrieval',
+        url: item.link,
+        source: item.displayLink
+      })))
+    } catch {
+      setWebResults([])
+      setLiveError('Live search is not configured yet. Showing the indexed university results.')
+    }
+  }
   return <motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="search-view">
     <div className="page-heading"><div><button className="back-btn" onClick={onBack}>← Overview</button><h1>AI-Powered Search Engine</h1><p>Search the university knowledge graph with explainable DSA.</p></div><div className="live-pill"><span />Index synchronized</div></div>
-    <div className="search-hero panel"><div className="search-hero-copy"><div className="ai-orb"><Cpu size={22} /></div><div><span className="eyebrow">ALGOSEARCH · INTELLIGENT RETRIEVAL</span><h2>Find the signal inside your campus data.</h2><p>Hybrid ranking combines a Trie prefix index, Hash Table lookup, TF-IDF relevance, and graph-aware recommendations.</p></div></div><div className="big-search"><Search size={18} /><input value={query} onChange={event => { setQuery(event.target.value); setSearched(false) }} onKeyDown={event => event.key === 'Enter' && setSearched(true)} placeholder="Search students, courses, projects..." /><button onClick={() => setSearched(true)}>Run search</button></div><div className="quick-searches"><span>Try a concept:</span><button onClick={() => { setQuery('AVL tree'); setSearched(true) }}>AVL tree</button><button onClick={() => { setQuery('Dijkstra'); setSearched(true) }}>Dijkstra</button><button onClick={() => { setQuery('student AI'); setSearched(true) }}>student AI</button></div></div>
-    <div className="search-layout"><div className="results-column"><div className="results-head"><div><span className="eyebrow">RANKED RESULTS</span><h2>{searched ? `${filtered.length} matches found` : 'Press Enter to search'}</h2></div><span className="latency"><Zap size={13} /> 8.4 ms</span></div>{searched && filtered.map((record, index) => <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .06 }} className="result-card" key={record.id}><div className={`result-number ${index === 0 ? 'top' : ''}`}>{String(index + 1).padStart(2, '0')}</div><div className="result-main"><div className="result-title"><strong>{record.title}</strong><span>{record.type}</span></div><p>{record.description}</p><div className="result-tags">{record.tags.map(tag => <em key={tag}>{tag}</em>)}<small><TreePine size={12} /> {record.complexity}</small></div></div><div className="result-score"><strong>{record.score}%</strong><span>match</span></div></motion.div>)}{searched && filtered.length === 0 && <div className="empty-state"><Search size={26} /><strong>No matching records</strong><span>Try another concept or use a broader query.</span></div>}</div><div className="search-sidebar"><div className="panel"><div className="panel-head"><div><span className="eyebrow">SEARCH PIPELINE</span><h2>Explainability</h2></div><SlidersHorizontal size={16} className="muted-icon" /></div><div className="pipeline"><div className="pipe done"><CheckCircle2 size={15} /><div><strong>Trie prefix scan</strong><span>1,286 indexed tokens</span></div></div><div className="pipe done"><CheckCircle2 size={15} /><div><strong>Hash table retrieval</strong><span>O(1) average lookup</span></div></div><div className="pipe active"><Activity size={15} /><div><strong>AI relevance ranker</strong><span>Semantic score + graph context</span></div></div><div className="pipe"><History size={15} /><div><strong>History & preferences</strong><span>Personalization enabled</span></div></div></div></div><div className="panel controls"><span className="eyebrow">ENGINE SETTINGS</span><h2>Search strategy</h2><label>Ranking algorithm<select value={algorithm} onChange={event => setAlgorithm(event.target.value)}><option>Hybrid AI Ranker</option><option>Binary Search + TF-IDF</option><option>BFS Knowledge Expansion</option><option>Hash Table Exact Match</option></select></label><div className="filter-row"><Filter size={14} /> 4 data sources <span>·</span> 12,480 records</div></div></div></div>
+    <div className="search-hero panel"><div className="search-hero-copy"><div className="ai-orb"><Cpu size={22} /></div><div><span className="eyebrow">ALGOSEARCH · INTELLIGENT RETRIEVAL</span><h2>Find the signal inside your campus data.</h2><p>Hybrid ranking combines live web retrieval with Trie prefix indexing, Hash Table lookup and explainable relevance scoring.</p></div></div><div className="big-search"><Search size={18} /><input value={query} onChange={event => { setQuery(event.target.value); setSearched(false); setWebResults([]) }} onKeyDown={event => event.key === 'Enter' && runSearch()} placeholder="Search anything on the web or campus..." /><button onClick={runSearch}>Run search</button></div><div className="quick-searches"><span>Try a concept:</span><button onClick={() => { setQuery('AVL tree'); setSearched(true); setWebResults([]) }}>AVL tree</button><button onClick={() => { setQuery('Dijkstra'); setSearched(true); setWebResults([]) }}>Dijkstra</button><button onClick={() => { setQuery('student AI'); setSearched(true); setWebResults([]) }}>student AI</button></div></div>
+    <div className="search-layout"><div className="results-column"><div className="results-head"><div><span className="eyebrow">{webResults.length ? 'LIVE WEB RESULTS' : 'RANKED RESULTS'}</span><h2>{searched ? `${results.length} matches found` : 'Press Enter to search'}</h2></div><span className="latency"><Zap size={13} /> {webResults.length ? 'Live' : '8.4 ms'}</span></div>{liveError && <div className="search-notice"><CircleHelp size={14} />{liveError}</div>}{searched && results.map((record, index) => <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .06 }} className="result-card" key={record.id}><div className={`result-number ${index === 0 ? 'top' : ''}`}>{String(index + 1).padStart(2, '0')}</div><div className="result-main"><div className="result-title"><strong>{record.url ? <a href={record.url} target="_blank" rel="noreferrer">{record.title}</a> : record.title}</strong><span>{record.type}</span></div>{record.source && <a className="result-source" href={record.url} target="_blank" rel="noreferrer">{record.source}</a>}<p>{record.description}</p><div className="result-tags">{record.tags.map(tag => <em key={tag}>{tag}</em>)}<small><TreePine size={12} /> {record.complexity}</small></div></div><div className="result-score"><strong>{record.score}%</strong><span>relevance</span></div></motion.div>)}{searched && results.length === 0 && <div className="empty-state"><Search size={26} /><strong>No matching records</strong><span>Try another concept or use a broader query.</span></div>}</div><div className="search-sidebar"><div className="panel"><div className="panel-head"><div><span className="eyebrow">SEARCH PIPELINE</span><h2>Explainability</h2></div><SlidersHorizontal size={16} className="muted-icon" /></div><div className="pipeline"><div className="pipe done"><CheckCircle2 size={15} /><div><strong>Trie prefix scan</strong><span>1,286 indexed tokens</span></div></div><div className="pipe done"><CheckCircle2 size={15} /><div><strong>Hash table retrieval</strong><span>O(1) average lookup</span></div></div><div className="pipe active"><Activity size={15} /><div><strong>AI relevance ranker</strong><span>Semantic score + graph context</span></div></div><div className="pipe"><History size={15} /><div><strong>History & preferences</strong><span>Personalization enabled</span></div></div></div></div><div className="panel controls"><span className="eyebrow">ENGINE SETTINGS</span><h2>Search strategy</h2><label>Ranking algorithm<select value={algorithm} onChange={event => setAlgorithm(event.target.value)}><option>Hybrid AI Ranker</option><option>Binary Search + TF-IDF</option><option>BFS Knowledge Expansion</option><option>Hash Table Exact Match</option></select></label><div className="filter-row"><Filter size={14} /> 4 data sources <span>·</span> 12,480 records</div></div></div></div>
   </motion.div>
 }
 
