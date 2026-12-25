@@ -1,0 +1,34 @@
+CREATE TABLE IF NOT EXISTS students (
+  id BIGSERIAL PRIMARY KEY,
+  student_number VARCHAR(30) UNIQUE NOT NULL,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(160) UNIQUE NOT NULL,
+  program VARCHAR(120) NOT NULL,
+  semester SMALLINT NOT NULL CHECK (semester BETWEEN 1 AND 12),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS courses (
+  id BIGSERIAL PRIMARY KEY,
+  code VARCHAR(20) UNIQUE NOT NULL,
+  title VARCHAR(160) NOT NULL,
+  credits SMALLINT NOT NULL CHECK (credits BETWEEN 1 AND 6),
+  capacity INTEGER NOT NULL CHECK (capacity > 0)
+);
+
+CREATE TABLE IF NOT EXISTS enrollments (
+  student_id BIGINT REFERENCES students(id) ON DELETE CASCADE,
+  course_id BIGINT REFERENCES courses(id) ON DELETE CASCADE,
+  grade NUMERIC(5,2) CHECK (grade BETWEEN 0 AND 100),
+  enrolled_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (student_id, course_id)
+);
+
+CREATE TABLE IF NOT EXISTS algorithm_runs (
+  id BIGSERIAL PRIMARY KEY,
+  student_id BIGINT REFERENCES students(id) ON DELETE SET NULL,
+  algorithm VARCHAR(60) NOT NULL,
+  input_size INTEGER NOT NULL CHECK (input_size >= 0),
+  duration_us BIGINT NOT NULL CHECK (duration_us >= 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
