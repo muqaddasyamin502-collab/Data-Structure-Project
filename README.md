@@ -16,11 +16,10 @@ The search engine foundation uses a manually implemented Trie for prefix/autocom
 
 ## Enable live web search
 
-The UI has a secure Vercel serverless route at `/api/search`. It calls Google Custom Search on the server, so result URLs are never hard-coded and API credentials are not exposed in the browser. Create a Programmable Search Engine and a Google Custom Search API key, then add these two Vercel Production Environment Variables:
+The UI has a secure Vercel serverless route at `/api/search`. It calls Tavily Search on the server, so result URLs are live and the API credential is not exposed in the browser. Create a free Tavily account, copy the API key, then add this Vercel Production Environment Variable:
 
 ```text
-GOOGLE_SEARCH_API_KEY=...
-GOOGLE_SEARCH_ENGINE_ID=...
+TAVILY_API_KEY=...
 ```
 
 After saving the variables, redeploy. Without them, AlgoVerse safely falls back to its local university/DSA index.
