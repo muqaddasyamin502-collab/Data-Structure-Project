@@ -55,14 +55,40 @@ const searchRecords: SearchRecord[] = [
   { id: 'DS-204', title: 'Data Structures & Algorithms', type: 'Course', score: 98, tags: ['AVL Tree', 'Graph', 'Hashing'], description: 'Advanced structures, asymptotic analysis and implementation patterns for intelligent systems.', complexity: 'O(log n)' },
   { id: 'LAB-17', title: 'Dijkstra Campus Navigator', type: 'Project', score: 94, tags: ['Dijkstra', 'Priority Queue'], description: 'Weighted graph model of campus buildings with shortest-path route reconstruction.', complexity: 'O((V+E) log V)' },
   { id: 'STU-081', title: 'Ayesha Khan', type: 'Student', score: 91, tags: ['AI', '3rd Semester'], description: 'Strong graph algorithms profile with consistent performance in algorithm labs.', complexity: 'Indexed search' },
-  { id: 'DOC-42', title: 'Graph Coloring Scheduler', type: 'Research note', score: 87, tags: ['BFS', 'Backtracking'], description: 'Conflict-free examination scheduling using a constraint graph and coloring heuristic.', complexity: 'O(V + E)' }
+  { id: 'DOC-42', title: 'Graph Coloring Scheduler', type: 'Research note', score: 87, tags: ['BFS', 'Backtracking'], description: 'Conflict-free examination scheduling using a constraint graph and coloring heuristic.', complexity: 'O(V + E)' },
+  { id: 'AI-101', title: 'AI Study Assistant', type: 'Tool', score: 89, tags: ['AI', 'Students', 'Personalized'], description: 'A semantic assistant that helps students discover courses, notes, projects and learning paths.', complexity: 'Hybrid ranker' },
+  { id: 'ML-302', title: 'Machine Learning Fundamentals', type: 'Course', score: 86, tags: ['AI', 'Python', 'Students'], description: 'Core machine learning concepts, model evaluation and practical AI applications for students.', complexity: 'Recommendation index' }
 ]
+
+const searchSynonyms: Record<string, string[]> = {
+  ai: ['artificial', 'intelligence', 'machine', 'learning'],
+  student: ['students', 'learner', 'learners', 'study'],
+  algorithm: ['algorithms', 'dsa', 'data', 'structure'],
+  graph: ['bfs', 'dfs', 'dijkstra', 'network', 'route'],
+  course: ['class', 'subject', 'module'],
+  search: ['find', 'query', 'retrieval', 'ranker']
+}
+
+function rankedSearch(query: string) {
+  const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+  if (!terms.length) return searchRecords
+  return searchRecords.map(record => {
+    const searchable = `${record.title} ${record.type} ${record.tags.join(' ')} ${record.description}`.toLowerCase()
+    let points = 0
+    terms.forEach(term => {
+      if (searchable.includes(term)) points += 4
+      for (const synonym of searchSynonyms[term] ?? []) if (searchable.includes(synonym)) points += 1
+    })
+    if (searchable.includes(query.toLowerCase())) points += 5
+    return { ...record, score: Math.min(99, record.score + points), points }
+  }).filter(record => record.points > 0).sort((a, b) => b.points - a.points || b.score - a.score)
+}
 
 function SearchLab({ onBack }: { onBack: () => void }) {
   const [query, setQuery] = useState('graph algorithm')
   const [algorithm, setAlgorithm] = useState('Hybrid AI Ranker')
   const [searched, setSearched] = useState(true)
-  const filtered = searchRecords.filter(record => `${record.title} ${record.description} ${record.tags.join(' ')}`.toLowerCase().includes(query.toLowerCase()) || !query.trim())
+  const filtered = rankedSearch(query)
   return <motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="search-view">
     <div className="page-heading"><div><button className="back-btn" onClick={onBack}>← Overview</button><h1>AI-Powered Search Engine</h1><p>Search the university knowledge graph with explainable DSA.</p></div><div className="live-pill"><span />Index synchronized</div></div>
     <div className="search-hero panel"><div className="search-hero-copy"><div className="ai-orb"><Cpu size={22} /></div><div><span className="eyebrow">ALGOSEARCH · INTELLIGENT RETRIEVAL</span><h2>Find the signal inside your campus data.</h2><p>Hybrid ranking combines a Trie prefix index, Hash Table lookup, TF-IDF relevance, and graph-aware recommendations.</p></div></div><div className="big-search"><Search size={18} /><input value={query} onChange={event => { setQuery(event.target.value); setSearched(false) }} onKeyDown={event => event.key === 'Enter' && setSearched(true)} placeholder="Search students, courses, projects..." /><button onClick={() => setSearched(true)}>Run search</button></div><div className="quick-searches"><span>Try a concept:</span><button onClick={() => { setQuery('AVL tree'); setSearched(true) }}>AVL tree</button><button onClick={() => { setQuery('Dijkstra'); setSearched(true) }}>Dijkstra</button><button onClick={() => { setQuery('student AI'); setSearched(true) }}>student AI</button></div></div>
