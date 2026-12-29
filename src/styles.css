@@ -36,6 +36,16 @@
   table { display: block; overflow-x: auto; white-space: nowrap; }
 }
 /* Interactive DSA laboratory */
+.lab-topic-search { display:flex; align-items:center; gap:10px; min-height:50px; margin:0 0 8px; padding:0 15px; border:1px solid #dcd6fb; border-radius:14px; background:#fff; color:#7773a6; box-shadow:0 8px 20px rgba(76,57,180,.05); }
+.lab-topic-search input { flex:1; min-width:0; border:0; outline:0; color:#25244f; font:500 14px 'DM Sans',sans-serif; }
+.lab-topic-search button { display:grid; place-items:center; border:0; background:transparent; color:#8b86ac; cursor:pointer; }
+.topic-results { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 12px; }
+.topic-results button { display:flex; flex-direction:column; gap:4px; padding:10px 12px; border:1px solid #e3def9; border-radius:10px; background:#faf9ff; color:#322b70; text-align:left; cursor:pointer; }
+.topic-results button:hover { border-color:#8768eb; background:#f1efff; }
+.topic-results span { color:#77779a; font-size:11px; }
+.code-panel { grid-column:1 / -1; }
+.code-panel pre { overflow:auto; margin:0; padding:18px; border-radius:12px; background:#11192c; color:#c9e7ff; font:500 12px/1.7 'Cascadia Code','Consolas',monospace; white-space:pre; }
+.code-footer { display:flex; justify-content:space-between; gap:10px; padding-top:12px; color:#7d7da2; font-size:11px; }
 .lab-tabs { display:flex; gap:10px; margin:0 0 18px; overflow-x:auto; }
 .lab-tabs button { border:1px solid #dcd6fb; background:#fff; color:#51527b; border-radius:14px; padding:11px 15px; font:600 13px 'DM Sans',sans-serif; cursor:pointer; white-space:nowrap; }
 .lab-tabs button.active { color:#fff; border-color:#5b39d8; background:linear-gradient(135deg,#5b39d8,#7d4ee8); box-shadow:0 8px 20px rgba(91,57,216,.2); }
@@ -61,6 +71,8 @@
 .lab-explanation { display:flex; gap:9px; align-items:flex-start; margin:18px 0; padding:13px; border-radius:12px; background:#f1efff; color:#5b39d8; }
 .lab-explanation p { margin:0; color:#55567d; font-size:12px; line-height:1.55; }
 @media (max-width:760px) {
+  .topic-results { grid-template-columns:1fr; }
+  .code-footer { flex-direction:column; }
   .advanced-lab .visual-panel { min-height:0; }
   .live-visual { min-height:210px; padding:12px; }
   .node-item { min-width:60px; padding:10px 7px; }
