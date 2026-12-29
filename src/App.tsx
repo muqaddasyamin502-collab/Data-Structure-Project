@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Activity, ArrowUpRight, Bell, BookOpen, BrainCircuit, CheckCircle2, ChevronRight, CircleHelp,
@@ -47,6 +47,73 @@ function Lab({ onBack }: { onBack: () => void }) {
     <div className="page-heading"><div><button className="back-btn" onClick={onBack}>← Overview</button><h1>DSA Visualization Lab</h1><p>Trace every operation. Understand the complexity.</p></div><div className="live-pill"><span />Engine online</div></div>
     <div className="lab-grid"><div className="panel visual-panel"><div className="panel-head"><div><span className="eyebrow">LIVE PLAYGROUND</span><h2>{algo} on Campus Graph</h2></div><button className="primary-btn" onClick={() => setRunning(!running)}><Play size={15} fill="currentColor" /> {running ? 'Pause trace' : 'Run algorithm'}</button></div><GraphPreview /><div className="trace"><span className="trace-title">Operation trace</span><span className="trace-step done">01 Initialize graph</span><span className={`trace-step ${running ? 'active' : ''}`}>02 Visit node D</span><span className="trace-step">03 Relax neighbors</span><span className="trace-step">04 Finalize route</span></div></div>
       <div className="panel controls"><span className="eyebrow">ALGORITHM CONFIG</span><h2>Choose a structure</h2><label>Algorithm<select value={algo} onChange={e => setAlgo(e.target.value)}><option>Dijkstra</option><option>Breadth First Search</option><option>Depth First Search</option><option>AVL Insert</option></select></label><label>Input data<div className="input-row">{nodes.map((n, i) => <input key={i} value={n} onChange={e => setNodes(nodes.map((x, j) => j === i ? Number(e.target.value) : x))} />)}</div></label><div className="complexity"><div><span>Time complexity</span><strong>O((V + E) log V)</strong></div><div><span>Space complexity</span><strong>O(V)</strong></div></div><button className="outline-btn">View implementation <ChevronRight size={15} /></button></div></div>
+  </motion.div>
+}
+
+type LabCategory = 'Structures' | 'Sorting' | 'Searching' | 'Graphs'
+type LabSpec = { name: string; category: LabCategory; time: string; space: string; explanation: string }
+
+const labSpecs: LabSpec[] = [
+  { name: 'Array', category: 'Structures', time: 'O(1) access', space: 'O(n)', explanation: 'Contiguous memory gives constant-time indexing.' },
+  { name: 'Singly Linked List', category: 'Structures', time: 'O(n) search', space: 'O(n)', explanation: 'Each node stores data and a next pointer; traversal follows links from the head.' },
+  { name: 'Doubly Linked List', category: 'Structures', time: 'O(n) search', space: 'O(n)', explanation: 'Every node has next and previous links, so traversal works in both directions.' },
+  { name: 'Stack', category: 'Structures', time: 'O(1) push/pop', space: 'O(n)', explanation: 'LIFO structure: the last value pushed is the first value removed.' },
+  { name: 'Queue', category: 'Structures', time: 'O(1) enqueue/dequeue', space: 'O(n)', explanation: 'FIFO structure: values leave in the same order in which they entered.' },
+  { name: 'Circular Queue', category: 'Structures', time: 'O(1) operations', space: 'O(n)', explanation: 'The rear wraps around to reuse empty array slots.' },
+  { name: 'Min Heap', category: 'Structures', time: 'O(log n) insert', space: 'O(n)', explanation: 'The smallest value stays at the root while heapify maintains priority order.' },
+  { name: 'Hash Table', category: 'Structures', time: 'O(1) average lookup', space: 'O(n)', explanation: 'A hash function maps keys to buckets and collision handling preserves access.' },
+  { name: 'BST', category: 'Structures', time: 'O(log n) average', space: 'O(n)', explanation: 'Smaller values go left and larger values go right.' },
+  { name: 'AVL Tree', category: 'Structures', time: 'O(log n)', space: 'O(n)', explanation: 'A self-balancing BST uses rotations to keep its height balanced.' },
+  { name: 'Trie', category: 'Structures', time: 'O(L) prefix search', space: 'O(AL)', explanation: 'Characters form a prefix tree for fast autocomplete and dictionary lookup.' },
+  { name: 'Segment Tree', category: 'Structures', time: 'O(log n) query', space: 'O(n)', explanation: 'Intervals are stored hierarchically for fast range queries and updates.' },
+  { name: 'Disjoint Set Union', category: 'Structures', time: 'O(α(n)) amortized', space: 'O(n)', explanation: 'Union by rank and path compression make component operations nearly constant.' },
+  { name: 'Bubble Sort', category: 'Sorting', time: 'O(n²)', space: 'O(1)', explanation: 'Adjacent values are compared and swapped until larger values bubble right.' },
+  { name: 'Insertion Sort', category: 'Sorting', time: 'O(n²)', space: 'O(1)', explanation: 'Each value is inserted into the correct position in the sorted prefix.' },
+  { name: 'Selection Sort', category: 'Sorting', time: 'O(n²)', space: 'O(1)', explanation: 'The minimum remaining value is selected and placed at the next position.' },
+  { name: 'Merge Sort', category: 'Sorting', time: 'O(n log n)', space: 'O(n)', explanation: 'Divide into halves, sort recursively, then merge sorted halves.' },
+  { name: 'Quick Sort', category: 'Sorting', time: 'O(n log n) average', space: 'O(log n)', explanation: 'Partition around a pivot and recursively sort both partitions.' },
+  { name: 'Linear Search', category: 'Searching', time: 'O(n)', space: 'O(1)', explanation: 'Check values from left to right until the target is found.' },
+  { name: 'Binary Search', category: 'Searching', time: 'O(log n)', space: 'O(1)', explanation: 'On sorted data, discard half of the search space after every comparison.' },
+  { name: 'BFS', category: 'Graphs', time: 'O(V + E)', space: 'O(V)', explanation: 'A queue explores a graph level by level.' },
+  { name: 'DFS', category: 'Graphs', time: 'O(V + E)', space: 'O(V)', explanation: 'A stack explores one branch deeply before backtracking.' },
+  { name: 'Dijkstra', category: 'Graphs', time: 'O((V + E) log V)', space: 'O(V)', explanation: 'Finalize the closest node and relax its weighted neighbors.' },
+  { name: 'Graph Coloring', category: 'Graphs', time: 'O(k^V)', space: 'O(V)', explanation: 'Assign colors so adjacent vertices never share the same color.' }
+]
+const labCategories: LabCategory[] = ['Structures', 'Sorting', 'Searching', 'Graphs']
+function labTrace(name: string, values: number[]) {
+  const sample = values.slice(0, 8).join(', ')
+  if (name === 'Binary Search') return [`Sort input: ${sample}`, 'Set low = 0 and high = n - 1', 'Compare target with middle value', 'Discard the impossible half', 'Return index or report not found']
+  if (name === 'BFS') return ['Create queue and mark start node', 'Dequeue the front vertex', 'Visit unvisited neighbors', 'Enqueue newly discovered vertices', 'Queue empty: traversal complete']
+  if (name === 'DFS') return ['Push start node on stack', 'Pop the top vertex', 'Mark vertex visited', 'Push unvisited neighbors', 'Stack empty: traversal complete']
+  if (name === 'Dijkstra') return ['Initialize source = 0 and others = infinity', 'Extract smallest tentative distance', 'Relax every outgoing edge', 'Update the priority queue', 'All reachable nodes finalized']
+  if (name.includes('Sort')) return [`Input: ${sample}`, 'Compare or partition values', 'Move the next value to its correct position', 'Repeat on the remaining range', 'Array sorted successfully']
+  return [`Create ${name.toLowerCase()} with input: ${sample}`, 'Read the next node or bucket', 'Apply the selected operation', 'Update links, indexes or heap order', 'Operation completed successfully']
+}
+
+function AdvancedLab({ onBack }: { onBack: () => void }) {
+  const [category, setCategory] = useState<LabCategory>('Structures')
+  const [selected, setSelected] = useState('AVL Tree')
+  const [input, setInput] = useState('12, 7, 19, 3, 9, 15, 24')
+  const [running, setRunning] = useState(false); const [step, setStep] = useState(-1)
+  const spec = labSpecs.find(item => item.name === selected) ?? labSpecs[0]
+  const values = input.split(/[,\s]+/).map(Number).filter(Number.isFinite).slice(0, 16)
+  const safeValues = values.length ? values : [12, 7, 19, 3, 9, 15, 24]
+  const trace = labTrace(selected, safeValues)
+  const options = labSpecs.filter(item => item.category === category)
+  useEffect(() => {
+    if (!running) return
+    const timer = window.setInterval(() => setStep(current => { if (current >= trace.length - 1) { setRunning(false); return current }; return current + 1 }), 750)
+    return () => window.clearInterval(timer)
+  }, [running, trace.length])
+  const chooseCategory = (next: LabCategory) => { setCategory(next); setSelected(labSpecs.find(item => item.category === next)!.name); setStep(-1); setRunning(false) }
+  const graph = category === 'Graphs'
+  return <motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="lab-view">
+    <div className="page-heading"><div><button className="back-btn" onClick={onBack}>â† Overview</button><h1>DSA Visualization Lab</h1><p>Run every structure and algorithm step by step with live nodes, explanations and complexity.</p></div><div className="live-pill"><span />Interactive engine online</div></div>
+    <div className="lab-tabs">{labCategories.map(item => <button className={category === item ? 'active' : ''} key={item} onClick={() => chooseCategory(item)}>{item}<small>{labSpecs.filter(specification => specification.category === item).length} labs</small></button>)}</div>
+    <div className="lab-grid advanced-lab"><div className="panel visual-panel"><div className="panel-head"><div><span className="eyebrow">LIVE PLAYGROUND Â· {step < 0 ? 'READY' : `STEP ${step + 1}/${trace.length}`}</span><h2>{selected} visualization</h2></div><button className="primary-btn" onClick={running ? () => setRunning(false) : () => { setStep(-1); setRunning(true) }}><Play size={15} fill="currentColor" /> {running ? 'Pause trace' : 'Run algorithm'}</button></div>
+      <div className={`live-visual ${graph ? 'graph-visual' : ''}`}>{graph ? <svg viewBox="0 0 620 250" role="img" aria-label="Interactive graph visualization"><defs><linearGradient id="lab-edge" x1="0" x2="1"><stop stopColor="#25d9ff" /><stop offset="1" stopColor="#8b5cf6" /></linearGradient></defs>{[[0,1],[0,2],[1,3],[2,3],[2,4],[3,5]].map(([a,b]) => <line key={`${a}-${b}`} x1={[70,205,205,340,340,475][a]} y1={[125,55,195,55,195,125][a]} x2={[70,205,205,340,340,475][b]} y2={[125,55,195,55,195,125][b]} stroke="url(#lab-edge)" strokeWidth="3" opacity=".65" />)}{['A','B','C','D','E','F'].map((label, index) => <g key={label}><circle cx={[70,205,205,340,340,475][index]} cy={[125,55,195,55,195,125][index]} r="28" fill={index === Math.max(0, step - 1) ? '#7c3aed' : '#10243d'} stroke={index === Math.max(0, step - 1) ? '#fff' : '#25d9ff'} strokeWidth="3" /><text x={[70,205,205,340,340,475][index]} y={[125,55,195,55,195,125][index] + 5} textAnchor="middle" fill="#fff" fontSize="15" fontWeight="700">{label}</text></g>)}</svg> : <div className="node-visual">{safeValues.map((value, index) => <div className={`node-item ${index === Math.max(0, step - 1) ? 'active' : ''}`} key={`${value}-${index}`}><span>{value}</span><small>{selected.includes('List') ? 'next →' : selected === 'Stack' ? `top ${index === safeValues.length - 1 ? '↑' : ''}` : selected === 'Queue' ? `q${index + 1}` : `index ${index}`}</small></div>)}</div>}</div>
+      <div className="visual-caption"><span><i className="dot cyan-dot" />Data nodes</span><span><i className="dot purple-dot" />Current operation</span><strong>{safeValues.length} values Â· {selected}</strong></div><div className="trace advanced-trace"><span className="trace-title">Operation trace</span>{trace.map((line, index) => <span className={`trace-step ${index < step ? 'done' : ''} ${index === step ? 'active' : ''}`} key={line}><b>{String(index + 1).padStart(2, '0')}</b>{line}</span>)}</div>
+    </div><div className="panel controls"><span className="eyebrow">LAB CONFIGURATION</span><h2>Choose a concept</h2><label>Category<select value={category} onChange={event => chooseCategory(event.target.value as LabCategory)}>{labCategories.map(item => <option key={item}>{item}</option>)}</select></label><label>Structure / algorithm<select value={selected} onChange={event => { setSelected(event.target.value); setStep(-1); setRunning(false) }}>{options.map(item => <option key={item.name}>{item.name}</option>)}</select></label><label>Input values<input className="lab-input" value={input} onChange={event => setInput(event.target.value)} placeholder="12, 7, 19, 3, 9" /></label><div className="complexity"><div><span>Time complexity</span><strong>{spec.time}</strong></div><div><span>Space complexity</span><strong>{spec.space}</strong></div></div><div className="lab-explanation"><Sparkles size={16} /><p>{spec.explanation}</p></div><button className="outline-btn" onClick={() => { setStep(-1); setRunning(false) }}>Reset visualization <History size={15} /></button></div></div>
   </motion.div>
 }
 
@@ -131,7 +198,7 @@ function SearchLab({ onBack }: { onBack: () => void }) {
 function App() {
   const [view, setView] = useState<View>('AI Search'); const [mobileOpen, setMobileOpen] = useState(false)
   const date = useMemo(() => new Intl.DateTimeFormat('en', { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date()), [])
-  if (view === 'DSA Lab') return <div className="app-shell"><Sidebar view={view} setView={setView} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} /><main className="main"><Topbar date={date} /><Lab onBack={() => setView('Overview')} /></main></div>
+  if (view === 'DSA Lab') return <div className="app-shell"><Sidebar view={view} setView={setView} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} /><main className="main"><Topbar date={date} /><AdvancedLab onBack={() => setView('Overview')} /></main></div>
   if (view === 'AI Search') return <div className="app-shell search-mode"><Sidebar view={view} setView={setView} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} /><main className="main"><Topbar date={date} /><SearchLab onBack={() => setView('Overview')} /></main></div>
   return <div className="app-shell"><Sidebar view={view} setView={setView} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} /><main className="main"><Topbar date={date} /><AnimatePresence mode="wait"><motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="content"><div className="page-heading"><div><span className="eyebrow">THURSDAY · 24 DECEMBER 2026</span><h1>Good afternoon, Muqaddas <span>✦</span></h1><p>Here’s what’s happening across your intelligent campus.</p></div><button className="primary-btn" onClick={() => setView('DSA Lab')}><BrainCircuit size={16} /> Open DSA Lab</button></div>
     <div className="stats-grid"><StatCard label="Active students" value="2,481" delta="12.4%" icon={Users} tone="blue" /><StatCard label="Courses tracked" value="86" delta="8.2%" icon={BookOpen} tone="purple" /><StatCard label="Avg. performance" value="84.6%" delta="4.8%" icon={Target} tone="green" /><StatCard label="Algorithms run" value="1,204" delta="23.1%" icon={Activity} tone="orange" /></div>
