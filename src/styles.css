@@ -97,3 +97,62 @@
   .node-item span { font-size:17px; }
   .visual-caption strong { margin-left:0; width:100%; }
 }
+
+/* Final mobile layout override: kept last so it wins over desktop/search rules. */
+@media (max-width: 760px) {
+  html, body, #root { width:100%; min-width:0; overflow-x:hidden; }
+  .app-shell { display:block; width:100%; min-height:100vh; }
+  .main { width:100%; min-width:0; overflow:hidden; }
+  .topbar { width:100%; min-height:60px; height:auto; padding:10px 14px; }
+  .top-actions { min-width:0; gap:8px; }
+  .top-actions .search, .top-actions .date { display:none; }
+  .menu-btn { flex-shrink:0; }
+  .content, .lab-view, .search-view { width:100%; max-width:none; min-width:0; padding:20px 12px 34px; }
+  .page-heading, .lab-view .page-heading { width:100%; flex-direction:column; align-items:flex-start; gap:12px; margin-bottom:20px; }
+  .page-heading h1, .search-mode .search-view .page-heading h1:after { font-size:clamp(23px,7vw,31px); line-height:1.15; }
+  .page-heading p { max-width:100%; line-height:1.5; }
+  .lab-view .page-heading .live-pill { display:inline-block; }
+  .primary-btn { max-width:100%; }
+  .stats-grid, .overview-grid, .lower-grid, .lab-grid, .search-layout { width:100%; grid-template-columns:1fr; gap:14px; }
+  .stat-card, .panel, .result-card { min-width:0; max-width:100%; }
+  .lab-tabs { width:100%; gap:7px; padding-bottom:3px; }
+  .lab-tabs button { flex:1 0 auto; min-width:92px; padding:10px 11px; }
+  .lab-topic-search { width:100%; }
+  .topic-results { width:100%; grid-template-columns:1fr; }
+  .advanced-lab .visual-panel { min-height:0; padding:14px; }
+  .advanced-lab .panel-head { gap:10px; flex-wrap:wrap; }
+  .advanced-lab .panel-head .primary-btn { width:100%; justify-content:center; }
+  .live-visual { width:100%; min-height:190px; padding:8px; overflow:hidden; }
+  .live-visual svg { width:100%; max-width:100%; height:auto; }
+  .node-visual { width:100%; gap:8px; padding:12px 2px; }
+  .node-visual:before { left:3%; right:3%; }
+  .advanced-lab .node-item { min-width:56px; max-width:72px; padding:9px 5px; }
+  .advanced-lab .node-item span { font-size:16px; }
+  .advanced-lab .node-item small { font-size:9px; overflow:hidden; text-overflow:ellipsis; }
+  .visual-caption { gap:8px; font-size:11px; }
+  .visual-caption strong { width:100%; }
+  .advanced-trace { width:100%; }
+  .advanced-trace .trace-step { width:100%; min-width:0; overflow-wrap:anywhere; }
+  .controls { width:100%; }
+  .code-panel { grid-column:auto; width:100%; }
+  .code-panel pre { max-width:100%; font-size:10px; overflow-x:auto; }
+  .search-mode .search-view { padding:18px 12px 32px; }
+  .search-mode .search-view .page-heading h1 { font-size:0; }
+  .search-mode .search-view .page-heading h1:before { font-size:clamp(23px,7vw,31px); }
+  .search-mode .search-view .page-heading h1:after { display:inline; font-size:clamp(23px,7vw,31px); }
+  .search-mode .big-search { width:100%; min-width:0; }
+  .search-mode .search-layout { grid-template-columns:1fr; }
+  .search-mode .result-card { align-items:flex-start; flex-wrap:wrap; padding:13px; }
+  .search-mode .result-main { width:calc(100% - 42px); }
+  .search-mode .result-score { width:100%; border:0; display:flex; align-items:center; justify-content:space-between; padding:8px 10px; }
+  .search-mode .result-score strong { display:inline; }
+  .search-sidebar { width:100%; }
+  table { max-width:100%; }
+}
+
+@media (max-width: 380px) {
+  .content, .lab-view, .search-view { padding-left:9px; padding-right:9px; }
+  .lab-tabs button { min-width:82px; font-size:11px; }
+  .advanced-lab .node-item { min-width:50px; }
+  .advanced-lab .node-item span { font-size:14px; }
+}
