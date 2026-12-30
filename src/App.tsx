@@ -111,18 +111,33 @@ function AdvancedLab({ onBack }: { onBack: () => void }) {
   const [input, setInput] = useState('12, 7, 19, 3, 9, 15, 24')
   const [topic, setTopic] = useState('')
   const [running, setRunning] = useState(false); const [step, setStep] = useState(-1)
+  const [visualValues, setVisualValues] = useState([12, 7, 19, 3, 9, 15, 24])
   const spec = labSpecs.find(item => item.name === selected) ?? labSpecs[0]
   const values = input.split(/[,\s]+/).map(Number).filter(Number.isFinite).slice(0, 16)
-  const safeValues = values.length ? values : [12, 7, 19, 3, 9, 15, 24]
+  const defaultValues = [12, 7, 19, 3, 9, 15, 24]
+  const safeValues = visualValues
   const trace = labTrace(selected, safeValues)
   const options = labSpecs.filter(item => item.category === category)
   const topicMatches = labSpecs.filter(item => `${item.name} ${item.category} ${item.explanation}`.toLowerCase().includes(topic.toLowerCase())).slice(0, 6)
   useEffect(() => {
+    setVisualValues(values.length ? values : defaultValues)
+    setStep(-1)
+  }, [input])
+  useEffect(() => {
     if (!running) return
-    const timer = window.setInterval(() => setStep(current => { if (current >= trace.length - 1) { setRunning(false); return current }; return current + 1 }), 750)
+    const timer = window.setInterval(() => setStep(current => {
+      if (current >= trace.length - 1) { setRunning(false); return current }
+      if (category === 'Sorting') setVisualValues(currentValues => {
+        const nextValues = [...currentValues]
+        const index = current % Math.max(1, nextValues.length - 1)
+        if (nextValues[index] > nextValues[index + 1]) [nextValues[index], nextValues[index + 1]] = [nextValues[index + 1], nextValues[index]]
+        return nextValues
+      })
+      return current + 1
+    }), 750)
     return () => window.clearInterval(timer)
-  }, [running, trace.length])
-  const chooseCategory = (next: LabCategory) => { setCategory(next); setSelected(labSpecs.find(item => item.category === next)!.name); setStep(-1); setRunning(false) }
+  }, [running, trace.length, category])
+  const chooseCategory = (next: LabCategory) => { setCategory(next); setSelected(labSpecs.find(item => item.category === next)!.name); setStep(-1); setRunning(false); setVisualValues(safeValues) }
   const graph = category === 'Graphs'
   return <motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="lab-view">
     <div className="page-heading"><div><button className="back-btn" onClick={onBack}>â† Overview</button><h1>DSA Visualization Lab</h1><p>Run every structure and algorithm step by step with live nodes, explanations and complexity.</p></div><div className="live-pill"><span />Interactive engine online</div></div>
