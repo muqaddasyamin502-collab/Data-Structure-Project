@@ -3,18 +3,25 @@ export default async function handler(request) {
   if (!query) return new Response(JSON.stringify({ error: 'A search query is required.' }), { status: 400, headers: { 'content-type': 'application/json' } });
 
   const key = process.env.TAVILY_API_KEY;
-  if (!key) return new Response(JSON.stringify({ error: 'Live web search is not configured. Showing indexed campus results.' }), { status: 503, headers: { 'content-type': 'application/json' } });
 
   try {
+    // Tavily supports a free, rate-limited keyless mode. This keeps the public
+    // demo functional while a production key remains optional and server-side.
+    const headers = {
+      'content-type': 'application/json',
+      ...(key ? { authorization: `Bearer ${key}` } : { 'x-tavily-access-mode': 'keyless' }),
+    };
     const response = await fetch('https://api.tavily.com/search', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-      body: JSON.stringify({ query, search_depth: 'basic', max_results: 10, include_answer: false, include_raw_content: false }),
+      headers,
+      body: JSON.stringify({ query, search_depth: 'basic', max_results: 10, include_answer: true, include_images: true, include_image_descriptions: true, include_raw_content: false }),
     });
     const payload = await response.json();
     if (!response.ok) return new Response(JSON.stringify({ error: payload.detail ?? payload.error ?? 'Search provider error.' }), { status: response.status, headers: { 'content-type': 'application/json' } });
     return new Response(JSON.stringify({
-      items: (payload.results ?? []).map((result) => ({ link: result.url, title: result.title, snippet: result.content })),
+      answer: payload.answer ?? '',
+      images: payload.images ?? [],
+      items: (payload.results ?? []).map((result) => ({ link: result.url, title: result.title, snippet: result.content, score: result.score, publishedDate: result.published_date })),
       total: String((payload.results ?? []).length),
     }), { headers: { 'content-type': 'application/json' } });
   } catch {
