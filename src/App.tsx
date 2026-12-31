@@ -89,12 +89,13 @@ const labSpecs: LabSpec[] = [
 const labCategories: LabCategory[] = ['Structures', 'Sorting', 'Searching', 'Graphs']
 function labTrace(name: string, values: number[]) {
   const sample = values.slice(0, 8).join(', ')
-  if (name === 'Binary Search') return [`Sort input: ${sample}`, 'Set low = 0 and high = n - 1', 'Compare target with middle value', 'Discard the impossible half', 'Return index or report not found']
-  if (name === 'BFS') return ['Create queue and mark start node', 'Dequeue the front vertex', 'Visit unvisited neighbors', 'Enqueue newly discovered vertices', 'Queue empty: traversal complete']
-  if (name === 'DFS') return ['Push start node on stack', 'Pop the top vertex', 'Mark vertex visited', 'Push unvisited neighbors', 'Stack empty: traversal complete']
-  if (name === 'Dijkstra') return ['Initialize source = 0 and others = infinity', 'Extract smallest tentative distance', 'Relax every outgoing edge', 'Update the priority queue', 'All reachable nodes finalized']
-  if (name.includes('Sort')) return [`Input: ${sample}`, 'Compare or partition values', 'Move the next value to its correct position', 'Repeat on the remaining range', 'Array sorted successfully']
-  return [`Create ${name.toLowerCase()} with input: ${sample}`, 'Read the next node or bucket', 'Apply the selected operation', 'Update links, indexes or heap order', 'Operation completed successfully']
+  const nodes = Math.max(values.length, 1)
+  if (name === 'Binary Search') return [`Sort input: ${sample}`, ...Array.from({ length: nodes }, (_, index) => `Compare search range at value ${index + 1}`), 'Return index or report not found']
+  if (name === 'BFS') return ['Create queue and mark start node', ...Array.from({ length: nodes }, (_, index) => `Visit graph node ${String.fromCharCode(65 + (index % 26))}`), 'Queue empty: traversal complete']
+  if (name === 'DFS') return ['Push start node on stack', ...Array.from({ length: nodes }, (_, index) => `Explore depth node ${String.fromCharCode(65 + (index % 26))}`), 'Stack empty: traversal complete']
+  if (name === 'Dijkstra') return ['Initialize source = 0 and others = infinity', ...Array.from({ length: nodes }, (_, index) => `Relax shortest path node ${index + 1}`), 'All reachable nodes finalized']
+  if (name.includes('Sort')) return [`Input: ${sample}`, ...Array.from({ length: nodes }, (_, index) => `Process value ${index + 1} of ${nodes}`), 'Array sorted successfully']
+  return [`Create ${name.toLowerCase()} with input: ${sample}`, ...Array.from({ length: nodes }, (_, index) => `Process node or bucket ${index + 1}`), 'Operation completed successfully']
 }
 
 function labCode(name: string) {
